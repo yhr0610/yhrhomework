@@ -5,11 +5,18 @@
 ## 运行
 
 ```powershell
-cd D:\Users\Administrator\PycharmProjects\FAST
+cd FAST
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# 另开一个终端启动 Ollama（若未运行）
+ollama serve
+
 .\.venv\Scripts\python.exe -m uvicorn main:app --port 8000
 ```
 
-打开 <http://127.0.0.1:8000>。Ollama 没启动的话先运行 `D:\ollama\start-ollama.cmd`。
+打开 <http://127.0.0.1:8000>。
 
 ## 说明
 
