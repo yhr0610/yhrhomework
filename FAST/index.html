@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>本地千问</title>
+  <style>
+    body { max-width: 680px; margin: 40px auto; font-family: system-ui, sans-serif; }
+    #chat { border: 1px solid #ccc; height: 60vh; padding: 14px; overflow-y: auto; }
+    #chat p { margin: 0 0 10px; white-space: pre-wrap; }
+    .user { color: #2563eb; }
+    #row { display: flex; gap: 8px; margin-top: 10px; }
+    #msg { flex: 1; padding: 8px; font-size: 15px; }
+    button { padding: 8px 18px; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <h3>本地千问 Qwen3-8B</h3>
+  <div id="chat"><p>你好，我是本地部署的千问。</p></div>
+  <div id="row">
+    <input id="msg" placeholder="输入消息，回车发送" autofocus>
+    <button id="send">发送</button>
+  </div>
+
+  <script>
+    const chat = document.getElementById('chat');
+    const msg = document.getElementById('msg');
+    const btn = document.getElementById('send');
+    let busy = false;
+
+    function add(text, cls) {
+      const p = document.createElement('p');
+      if (cls) p.className = cls;
+      p.textContent = text;
+      chat.appendChild(p);
+      chat.scrollTop = chat.scrollHeight;
+      return p;
+    }
+
+    async function send() {
+      const text = msg.value.trim();
+      if (!text || busy) return;
+      busy = true;
+      btn.disabled = true;
+      msg.value = '';
+      add('我：' + text, 'user');
+      const reply = add('千问：思考中...');
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'HTTP ' + res.status);
+        reply.textContent = '千问：' + data.reply;
+      } catch (err) {
+        reply.textContent = '出错：' + err.message;
+      }
+      busy = false;
+      btn.disabled = false;
+      msg.focus();
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    btn.onclick = send;
+    msg.onkeydown = (e) => { if (e.key === 'Enter') send(); };
+  </script>
+</body>
+</html>
